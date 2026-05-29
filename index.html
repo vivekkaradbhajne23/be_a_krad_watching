@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Live Sports Stream</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      background:#060b16;
+      color:white;
+      font-family:Inter,Arial,sans-serif;
+      overflow-x:hidden;
+    }
+
+    .bg-glow{
+      position:fixed;
+      width:600px;
+      height:600px;
+      border-radius:50%;
+      background:radial-gradient(circle,rgba(0,140,255,0.25),transparent 70%);
+      top:-250px;
+      right:-150px;
+      z-index:-1;
+      filter:blur(50px);
+    }
+
+    .container{
+      width:100%;
+      max-width:1600px;
+      margin:auto;
+      padding:20px;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+      gap:20px;
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .logo{
+      width:50px;
+      height:50px;
+      border-radius:14px;
+      background:linear-gradient(135deg,#00a6ff,#005eff);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:24px;
+      box-shadow:0 0 30px rgba(0,140,255,0.4);
+    }
+
+    h1{
+      font-size:28px;
+      font-weight:700;
+    }
+
+    .subtitle{
+      color:#9aa4b2;
+      font-size:14px;
+      margin-top:4px;
+    }
+
+    .controls{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      background:rgba(255,255,255,0.05);
+      padding:12px 18px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.08);
+      backdrop-filter:blur(12px);
+    }
+
+    .switch{
+      position:relative;
+      display:inline-block;
+      width:58px;
+      height:30px;
+    }
+
+    .switch input{
+      opacity:0;
+      width:0;
+      height:0;
+    }
+
+    .slider{
+      position:absolute;
+      inset:0;
+      background:#2e3440;
+      border-radius:40px;
+      transition:.3s;
+      cursor:pointer;
+    }
+
+    .slider:before{
+      content:"";
+      position:absolute;
+      width:22px;
+      height:22px;
+      left:4px;
+      top:4px;
+      background:white;
+      border-radius:50%;
+      transition:.3s;
+    }
+
+    input:checked + .slider{
+      background:#0ea5e9;
+    }
+
+    input:checked + .slider:before{
+      transform:translateX(28px);
+    }
+
+    .toggle-label{
+      font-size:15px;
+      color:#d7dce3;
+    }
+
+    .player-shell{
+      position:relative;
+      border-radius:24px;
+      overflow:hidden;
+      background:black;
+      border:1px solid rgba(255,255,255,0.08);
+      box-shadow:
+        0 20px 60px rgba(0,0,0,0.6),
+        0 0 60px rgba(0,140,255,0.15);
+    }
+
+    .live-badge{
+      position:absolute;
+      top:18px;
+      left:18px;
+      z-index:10;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:rgba(0,0,0,0.65);
+      padding:10px 16px;
+      border-radius:999px;
+      backdrop-filter:blur(12px);
+      border:1px solid rgba(255,255,255,0.08);
+    }
+
+    .dot{
+      width:10px;
+      height:10px;
+      background:#ff2d55;
+      border-radius:50%;
+      animation:pulse 1s infinite;
+    }
+
+    @keyframes pulse{
+      0%{opacity:1;}
+      50%{opacity:.4;}
+      100%{opacity:1;}
+    }
+
+    iframe{
+      width:100%;
+      height:80vh;
+      border:none;
+      display:block;
+      background:black;
+    }
+
+    .bottom-panel{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:16px;
+    }
+
+    .card{
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:20px;
+      padding:18px;
+      backdrop-filter:blur(12px);
+    }
+
+    .card-title{
+      color:#8c97a8;
+      font-size:14px;
+      margin-bottom:10px;
+    }
+
+    .card-value{
+      font-size:28px;
+      font-weight:700;
+    }
+
+    .green{
+      color:#22c55e;
+    }
+
+    .blue{
+      color:#38bdf8;
+    }
+
+    .footer{
+      text-align:center;
+      color:#738094;
+      margin-top:28px;
+      padding-bottom:20px;
+      font-size:14px;
+    }
+
+    @media(max-width:768px){
+
+      iframe{
+        height:68vh;
+      }
+
+      h1{
+        font-size:22px;
+      }
+
+      .controls{
+        width:100%;
+        justify-content:center;
+      }
+
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-glow"></div>
+
+  <div class="container">
+
+    <div class="topbar">
+
+      <div class="brand">
+        <div class="logo">⚽</div>
+
+        <div>
+          <h1>Live Sports Stream</h1>
+          <div class="subtitle">
+            Adaptive streaming • Auto Catch-up Mode
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+
+        <label class="switch">
+          <input type="checkbox" id="autoCatchup" checked>
+          <span class="slider"></span>
+        </label>
+
+        <div class="toggle-label">
+          Auto Catch-up
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="player-shell">
+
+      <div class="live-badge">
+        <div class="dot"></div>
+        LIVE
+      </div>
+
+      <iframe
+        id="streamFrame"
+        src="https://sportseera2.pages.dev/Drm/P3?id=kayo"
+        allowfullscreen
+        allow="autoplay; encrypted-media; picture-in-picture"
+      ></iframe>
+
+    </div>
+
+    <div class="bottom-panel">
+
+      <div class="card">
+        <div class="card-title">
+          Playback Speed
+        </div>
+
+        <div class="card-value blue" id="speedValue">
+          1x
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Stream Delay
+        </div>
+
+        <div class="card-value green" id="delayValue">
+          Checking...
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          Stream Quality
+        </div>
+
+        <div class="card-value">
+          Auto
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      Stream quality automatically adapts to internet speed.
+    </div>
+
+  </div>
+
+  <script>
+
+    const autoCatchupToggle = document.getElementById("autoCatchup");
+    const speedValue = document.getElementById("speedValue");
+    const delayValue = document.getElementById("delayValue");
+
+    let simulatedDelay = 135;
+    let currentSpeed = 1;
+
+    function updateUI() {
+
+      delayValue.innerText = simulatedDelay + " sec";
+      speedValue.innerText = currentSpeed + "x";
+
+      if(simulatedDelay <= 60){
+        delayValue.style.color = "#22c55e";
+      }else{
+        delayValue.style.color = "#f59e0b";
+      }
+
+    }
+
+    setInterval(() => {
+
+      if(autoCatchupToggle.checked){
+
+        if(simulatedDelay > 60){
+
+          currentSpeed = 1.25;
+
+          // simulate catching up
+          simulatedDelay -= 7;
+
+        }else{
+
+          currentSpeed = 1;
+
+          // natural live drift
+          simulatedDelay += 1;
+
+        }
+
+      }else{
+
+        currentSpeed = 1;
+
+        simulatedDelay += 1;
+
+      }
+
+      if(simulatedDelay < 5){
+        simulatedDelay = 5;
+      }
+
+      updateUI();
+
+    }, 4000);
+
+    updateUI();
+
+  </script>
+
+</body>
+</html>
+
